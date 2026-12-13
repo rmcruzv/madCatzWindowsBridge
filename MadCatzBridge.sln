@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5CD33B17-80B7-47AB-B2FB-A8737379D9F1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MadCatzBridge", "src\MadCatzBridge\MadCatzBridge.csproj", "{AAA87F21-04D6-40D2-8F4B-9A7117114921}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GipProbe", "tools\GipProbe\GipProbe.csproj", "{EF57CAD2-82CF-4315-8839-998A029C270D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FfbProbe", "tools\FfbProbe\FfbProbe.csproj", "{992977CE-E16E-48FF-8A09-CFCC84741547}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FfbTest", "tools\FfbTest\FfbTest.csproj", "{754B073C-35CC-465E-AC03-45D7C07BCA55}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WheelProbe", "tools\WheelProbe\WheelProbe.csproj", "{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GiProbe", "tools\GiProbe\GiProbe.csproj", "{F6BA382A-004F-4D25-964F-FBB8916D6DF9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AAA87F21-04D6-40D2-8F4B-9A7117114921}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAA87F21-04D6-40D2-8F4B-9A7117114921}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAA87F21-04D6-40D2-8F4B-9A7117114921}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAA87F21-04D6-40D2-8F4B-9A7117114921}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF57CAD2-82CF-4315-8839-998A029C270D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF57CAD2-82CF-4315-8839-998A029C270D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF57CAD2-82CF-4315-8839-998A029C270D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF57CAD2-82CF-4315-8839-998A029C270D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{992977CE-E16E-48FF-8A09-CFCC84741547}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{992977CE-E16E-48FF-8A09-CFCC84741547}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{992977CE-E16E-48FF-8A09-CFCC84741547}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{992977CE-E16E-48FF-8A09-CFCC84741547}.Release|Any CPU.Build.0 = Release|Any CPU
+		{754B073C-35CC-465E-AC03-45D7C07BCA55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{754B073C-35CC-465E-AC03-45D7C07BCA55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{754B073C-35CC-465E-AC03-45D7C07BCA55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{754B073C-35CC-465E-AC03-45D7C07BCA55}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F6BA382A-004F-4D25-964F-FBB8916D6DF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F6BA382A-004F-4D25-964F-FBB8916D6DF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F6BA382A-004F-4D25-964F-FBB8916D6DF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F6BA382A-004F-4D25-964F-FBB8916D6DF9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{AAA87F21-04D6-40D2-8F4B-9A7117114921} = {5CD33B17-80B7-47AB-B2FB-A8737379D9F1}
+		{EF57CAD2-82CF-4315-8839-998A029C270D} = {8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}
+		{992977CE-E16E-48FF-8A09-CFCC84741547} = {8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}
+		{754B073C-35CC-465E-AC03-45D7C07BCA55} = {8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}
+		{BB4D0F2F-E26F-40B2-A43F-5DFFBED7645D} = {8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}
+		{F6BA382A-004F-4D25-964F-FBB8916D6DF9} = {8BE9F99C-CE58-4BBB-BE1D-A21475737D9E}
+	EndGlobalSection
+EndGlobal

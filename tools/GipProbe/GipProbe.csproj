@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Gip\WinUsbDevice.cs" Link="Gip\WinUsbDevice.cs" />
+    <Compile Include="..\..\src\Gip\WheelIds.cs" Link="Gip\WheelIds.cs" />
+  </ItemGroup>
+
+</Project>

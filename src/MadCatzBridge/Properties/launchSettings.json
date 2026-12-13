@@ -1,0 +1,31 @@
+{
+  "profiles": {
+    "Tray app": {
+      "commandName": "Project"
+    },
+    "Console (verbose FFB)": {
+      "commandName": "Project",
+      "commandLineArgs": "--console --verbose"
+    },
+    "Console (raw input bytes)": {
+      "commandName": "Project",
+      "commandLineArgs": "--raw"
+    },
+    "Console (paddle timing)": {
+      "commandName": "Project",
+      "commandLineArgs": "--paddles"
+    },
+    "Check setup": {
+      "commandName": "Project",
+      "commandLineArgs": "--check"
+    },
+    "Tray app (English)": {
+      "commandName": "Project",
+      "commandLineArgs": "--lang en"
+    },
+    "Tray app (Spanish)": {
+      "commandName": "Project",
+      "commandLineArgs": "--lang es"
+    }
+  }
+}

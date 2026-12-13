@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+dist/
+scratch-build/
+.vs/
+*.user
+
+# USB captures and logs (contain the wheel's serial number)
+captures/
+*.log
+
+# Microsoft redistributable used by tools/GiProbe (not ours to redistribute)
+GameInputRedist.dll
