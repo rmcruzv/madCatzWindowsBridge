@@ -1,0 +1,8 @@
+<Project>
+  <!-- The repository uses SHA-256 git objects; the SourceLink/git tasks bundled with
+       the .NET 8 SDK cannot read it ("objectformat extension not supported"). -->
+  <PropertyGroup>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>
