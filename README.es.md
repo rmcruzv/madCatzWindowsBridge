@@ -55,8 +55,9 @@ Elige el dispositivo **Mad Catz Racing Wheel**. MadCatzBridge le pone ese nombre
 | View / Menu | botones 7 / 8 |
 | Botón Xbox | botón 9 |
 | Cruceta ↑ ↓ ← → | botones 10–13 |
+| LSB / RSB *(sin probar)* | botones 14 / 15 |
 
-Los botones LSB y RSB del volante no envían nada por USB en modo PC, así que (por ahora) no se pueden usar.
+**LSB y RSB están sin probar:** no funcionaron en el volante de pruebas, probablemente por un cableado dañado. Están mapeados donde un mando Xbox reporta el clic de los sticks; si en tu volante no responden, mira las [preguntas frecuentes](docs/FAQ.es.md#lsb--rsb-no-funcionan).
 
 El ángulo del volante es de 900°. En **ACC**, ajusta *Steer Lock* a 900. Si la fuerza tira hacia el lado contrario (el volante "se escapa" en vez de volver al centro), cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos.
 
@@ -98,7 +99,7 @@ Ve a *Configuración → Aplicaciones → MadCatzBridge*, o ejecuta `uninstall.c
   - constante, rampa y periódicos (seno, cuadrada, triangular y sierra);
   - resorte y amortiguación, que se calculan en el propio volante.
 - Inercia, fricción y efectos personalizados todavía se ignoran.
-- Los botones LSB y RSB no funcionan (el volante no los reporta).
+- Los botones LSB y RSB están sin probar (mapeados a los botones 14 / 15 por suposición).
 - Mientras el driver WinUSB está instalado, el volante no funciona con el driver de Xbox de Windows. Para volver al driver original, usa el desinstalador.
 
 ## Compilar desde el código

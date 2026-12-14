@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- The light above the Xbox button turns on when the wheel connects.
+- The Xbox button no longer stays "pressed" if the wheel disconnects while it is held.
+- LSB / RSB mapped to buttons 14 / 15 (untested: byte 1 bits 6 / 7, as on an Xbox gamepad).
+- FAQ: how to find unmapped buttons, and what intermittent disconnects / a flaky Xbox button mean (wiring).
+- Build: SourceLink disabled so the .NET 8 SDK can build from the SHA-256 git repository.
+
 ## 1.0.0
 
 First public release.

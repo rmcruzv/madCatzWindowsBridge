@@ -55,8 +55,9 @@ Choose the **Mad Catz Racing Wheel** device. MadCatzBridge gives the vJoy device
 | View / Menu | buttons 7 / 8 |
 | Xbox button | button 9 |
 | D-pad ↑ ↓ ← → | buttons 10–13 |
+| LSB / RSB *(untested)* | buttons 14 / 15 |
 
-The wheel's LSB and RSB buttons send nothing over USB in PC mode, so they can't be used (yet).
+**LSB and RSB are untested:** they didn't work on the test wheel, most likely because of damaged wiring. They are mapped to where an Xbox gamepad reports its stick clicks; if they don't respond on your wheel, see the [FAQ](docs/FAQ.md#lsb--rsb-dont-work).
 
 The wheel's rotation is 900°. In **ACC**, set *Steer Lock* to 900. If the force pulls the wrong way (the wheel runs off to one side instead of returning to center), toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both.
 
@@ -98,7 +99,7 @@ Go to *Settings → Apps → MadCatzBridge*, or run `uninstall.cmd`. The uninsta
   - constant, ramp and periodic (sine, square, triangle and sawtooth);
   - spring and damper, computed on the wheel itself.
 - Inertia, friction and custom effects are ignored for now.
-- LSB and RSB buttons don't work (the wheel doesn't report them).
+- LSB and RSB buttons are untested (mapped to buttons 14 / 15 by guess).
 - While MadCatzBridge's WinUSB driver is installed, the wheel doesn't work with Windows' Xbox driver. Use the uninstaller to go back to the original driver.
 
 ## Building from source

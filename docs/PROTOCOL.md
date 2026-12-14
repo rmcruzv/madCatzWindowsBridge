@@ -78,7 +78,8 @@ If the wheel was already powered on, it sends nothing until an input changes. Th
 Notes:
 - **D-pad:** byte 1 reads `0x0A` (down + right) at power-up until the d-pad is used once. The bridge ignores the d-pad until it has read `0` there.
 - **Xbox button:** arrives as a separate message, command `0x07`; payload byte 0 is 1 while pressed.
-- **LSB / RSB:** these two buttons send **nothing** over USB in this mode (verified with `--raw`).
+- **LSB / RSB:** untested. They sent nothing on the test unit, which has a repaired wiring harness. The bridge maps them by guess to byte 1 bits 6 / 7 (the Xbox One gamepad stick-click bits).
+- **LED:** system message `0x0A` (`0A 20 seq 03 00 01 14` = on, brightness 0x14) turns on the light above the Xbox button; the bridge sends it after power on.
 - **Rotation:** about 900°.
 
 ## Pedal calibration (stored on the wheel)

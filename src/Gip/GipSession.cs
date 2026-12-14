@@ -57,11 +57,17 @@ public sealed class GipSession : IDisposable
             SendRaw(0x05, 0x20, 0x00);
             Thread.Sleep(100);
             SendRaw(0x04, 0x20);
-            if (_alive.Wait(800)) return true;
+            if (_alive.Wait(800)) { SetLed(0x01, 0x14); return true; }
             Log?.Invoke("No response, retrying...");
         }
         return false;
     }
+
+    /// <summary>
+    /// Xbox button LED (system message 0x0A, as the Xbox / Linux xpad drivers send it after
+    /// power on). mode 0x00 = off, 0x01 = on; brightness 0x00..0x20.
+    /// </summary>
+    public void SetLed(byte mode, byte brightness) => SendRaw(0x0A, 0x20, 0x00, mode, brightness);
 
     /// <summary>Sends a GIP message. opt: 0x20 = system, 0x10 = request ACK.</summary>
     public byte SendRaw(byte cmd, byte opt, params byte[] payload)

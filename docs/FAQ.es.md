@@ -45,7 +45,16 @@ Recalibra el volante. Los pasos están en el README y en la app (*Cómo calibrar
 
 ### LSB / RSB no funcionan.
 
-El volante no los envía por USB en este modo; lo comprobamos con capturas en crudo. Si encuentras la forma, abre un issue.
+Están **sin probar**: en el volante con el que se desarrolló esto no enviaban nada (ese volante tiene el cableado reparado, así que lo más probable es un fallo de hardware). Están mapeados a los botones 14 / 15 de vJoy, en el byte 1 bits 6 / 7 del reporte de entrada, que es donde un mando Xbox One reporta el clic de los sticks.
+
+Si en tu volante no responden:
+1. Abre la ventana de configuración y presiona LSB / RSB. Un bit sin mapear aparece en la línea *Botones* como `?byte.bit?` (por ejemplo `?0.1?`).
+2. O cierra MadCatzBridge, ejecuta `MadCatzBridge.exe --raw --seconds 20` (o la herramienta `GipProbe`), presiónalos y busca en `%LOCALAPPDATA%\MadCatzBridge\bridge.log` cambios en los bits de botones o líneas `message 0x..`.
+3. Pon el byte y el bit que encontraste en `ButtonMap` (`src/MadCatzBridge/Bridge.cs`) y en `Buttons` (`SettingsForm.cs`), o abre un issue con el registro para que lo hagamos.
+
+### El botón Xbox funciona solo a ratos / el volante se desconecta solo.
+
+Suele ser un problema de cableado dentro del volante: el cable que pasa por la columna se dobla al girar. Señales: la luz del botón Xbox parpadea un instante (el volante se reinicia), el registro muestra "Esperando el volante..." seguido de "Volante conectado." y los pedales mandan valores aleatorios. Revisa la fuente de corriente, usa un puerto USB trasero sin hubs y gira el volante despacio de tope a tope para encontrar el ángulo donde falla.
 
 ### El auto baja dos marchas / cambia solo.
 

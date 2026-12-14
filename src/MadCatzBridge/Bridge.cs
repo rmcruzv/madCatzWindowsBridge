@@ -55,6 +55,10 @@ public sealed class Bridge
         (5, 1, 4), (6, 1, 5),                           // left / right paddle
         (7, 0, 3), (8, 0, 2),                           // View / Menu
         (10, 1, 0), (11, 1, 1), (12, 1, 2), (13, 1, 3), // d-pad up / down / left / right
+        // LSB / RSB: UNTESTED. Mapped to the bits an Xbox One gamepad uses for the stick clicks;
+        // they never showed up on the test wheel (likely damaged wiring). If yours report them
+        // elsewhere, the settings window shows the unknown bit as "?byte.bit?": change it here.
+        (14, 1, 6), (15, 1, 7),
     };
 
     /// <summary>Checks the vJoy configuration. Returns the list of problems (empty = OK).</summary>
@@ -135,7 +139,7 @@ public sealed class Bridge
             VJoy.SetAxis(16384, id, VJoy.HID_X);
             if (hasY) VJoy.SetAxis(1, id, VJoy.HID_Y);
             if (hasZ) VJoy.SetAxis(1, id, VJoy.HID_Z);
-            for (byte b = 1; b <= 13; b++) SetButton(b, false);
+            for (byte b = 1; b <= 15; b++) SetButton(b, false);
         }
         Neutral();
 
@@ -211,7 +215,7 @@ public sealed class Bridge
                     WaitHandle.WaitAny(new[] { ct.WaitHandle, gip.Disconnected.WaitHandle });
 
                     if (ct.IsCancellationRequested) { Log(L.T("Cerrando: fuerzas a cero.", "Closing: forces to zero.")); _engine.Release(); }
-                    else { _engine.Attach(null); Neutral(); }
+                    else { _engine.Attach(null); GuidePressed = false; Neutral(); }
                 }
             }
         }
