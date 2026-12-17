@@ -59,7 +59,6 @@ sealed class SettingsForm : Form
         ("A", 0, 4), ("B", 0, 5), ("X", 0, 6), ("Y", 0, 7),
         (L.T("Leva izq.", "L paddle"), 1, 4), (L.T("Leva der.", "R paddle"), 1, 5),
         ("View", 0, 3), ("Menu", 0, 2), ("↑", 1, 0), ("↓", 1, 1), ("←", 1, 2), ("→", 1, 3),
-        ("LSB", 1, 6), ("RSB", 1, 7), // untested, see Bridge.ButtonMap
     };
 
     public SettingsForm(Bridge bridge, Icon icon)

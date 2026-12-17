@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Installer: checks that the vJoy driver actually works and reinstalls vJoy if it does not.
+- Installer: names the wheel as Zadig lists it.
+- Removed the guessed LSB / RSB mapping (buttons 14 / 15), which the wheel never uses.
+- Docs: how the four paddles behave with and without pedals.
+
 ## 1.0.1
 
 - The light above the Xbox button turns on when the wheel connects.

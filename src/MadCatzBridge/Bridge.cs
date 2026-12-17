@@ -48,17 +48,15 @@ public sealed class Bridge
     }
 
     // Button map: (vJoy button number, byte, bit) of input report 0x20.
-    // The wheel's LSB/RSB buttons send nothing over USB (verified), so they are not mapped.
+    // The four paddles change meaning with the pedals (wheel firmware, verified):
+    //   without pedals: LB / RB drive the brake / throttle axes, LSB / RSB arrive as byte 1 bits 4 / 5
+    //   with pedals:    LB / RB arrive as byte 1 bits 4 / 5, LSB / RSB send nothing
     static readonly (byte vj, int b, int bit)[] ButtonMap =
     {
         (1, 0, 4), (2, 0, 5), (3, 0, 6), (4, 0, 7),     // A B X Y
-        (5, 1, 4), (6, 1, 5),                           // left / right paddle
+        (5, 1, 4), (6, 1, 5),                           // LB / RB (LSB / RSB without pedals)
         (7, 0, 3), (8, 0, 2),                           // View / Menu
         (10, 1, 0), (11, 1, 1), (12, 1, 2), (13, 1, 3), // d-pad up / down / left / right
-        // LSB / RSB: UNTESTED. Mapped to the bits an Xbox One gamepad uses for the stick clicks;
-        // they never showed up on the test wheel (likely damaged wiring). If yours report them
-        // elsewhere, the settings window shows the unknown bit as "?byte.bit?": change it here.
-        (14, 1, 6), (15, 1, 7),
     };
 
     /// <summary>Checks the vJoy configuration. Returns the list of problems (empty = OK).</summary>
@@ -139,7 +137,7 @@ public sealed class Bridge
             VJoy.SetAxis(16384, id, VJoy.HID_X);
             if (hasY) VJoy.SetAxis(1, id, VJoy.HID_Y);
             if (hasZ) VJoy.SetAxis(1, id, VJoy.HID_Z);
-            for (byte b = 1; b <= 15; b++) SetButton(b, false);
+            for (byte b = 1; b <= 13; b++) SetButton(b, false);
         }
         Neutral();
 

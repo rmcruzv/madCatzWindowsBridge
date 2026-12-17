@@ -45,12 +45,7 @@ Recalibra el volante. Los pasos están en el README y en la app (*Cómo calibrar
 
 ### LSB / RSB no funcionan.
 
-Están **sin probar**: en el volante con el que se desarrolló esto no enviaban nada (ese volante tiene el cableado reparado, así que lo más probable es un fallo de hardware). Están mapeados a los botones 14 / 15 de vJoy, en el byte 1 bits 6 / 7 del reporte de entrada, que es donde un mando Xbox One reporta el clic de los sticks.
-
-Si en tu volante no responden:
-1. Abre la ventana de configuración y presiona LSB / RSB. Un bit sin mapear aparece en la línea *Botones* como `?byte.bit?` (por ejemplo `?0.1?`).
-2. O cierra MadCatzBridge, ejecuta `MadCatzBridge.exe --raw --seconds 20` (o la herramienta `GipProbe`), presiónalos y busca en `%LOCALAPPDATA%\MadCatzBridge\bridge.log` cambios en los bits de botones o líneas `message 0x..`.
-3. Pon el byte y el bit que encontraste en `ButtonMap` (`src/MadCatzBridge/Bridge.cs`) y en `Buttons` (`SettingsForm.cs`), o abre un issue con el registro para que lo hagamos.
+Es normal con los pedales conectados: el volante no envía nada por esas dos levas, así que ningún programa en el PC puede leerlas. Sin pedales sí funcionan, como botones 5 / 6, y las levas LB / RB pasan a ser freno y acelerador. La tabla completa está en el [README](../README.es.md).
 
 ### El botón Xbox funciona solo a ratos / el volante se desconecta solo.
 

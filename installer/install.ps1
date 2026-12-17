@@ -61,6 +61,13 @@ function Download($url, $file) {
     return $path
 }
 function Get-Wheel { Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -like "USB\VID_$WheelVid&PID_$WheelPid\*" } | Select-Object -First 1 }
+# Name Zadig lists the device under (the USB product string), falling back to the Windows name
+function Get-WheelName($dev) {
+    $n = (Get-PnpDeviceProperty -InstanceId $dev.InstanceId -KeyName 'DEVPKEY_Device_BusReportedDeviceDesc' -ErrorAction SilentlyContinue).Data
+    if (-not $n) { $n = $dev.FriendlyName }
+    if (-not $n) { $n = "USB $WheelVid`:$WheelPid" }
+    $n
+}
 function Get-ServiceOf($dev) { (Get-PnpDeviceProperty -InstanceId $dev.InstanceId -KeyName 'DEVPKEY_Device_Service' -ErrorAction SilentlyContinue).Data }
 
 Write-Host "=============================================" -ForegroundColor Cyan
@@ -95,18 +102,49 @@ if (-not $hasNet8) {
 
 # ---------------------------------------------------------------- 1. vJoy
 Step 1 'vJoy'
-if (Test-Path $VJoyConfig) {
-    Ok (T 'vJoy ya está instalado.' 'vJoy is already installed.')
-} else {
-    Info (T 'vJoy no está instalado. Se instalará vJoy 2.1.9.1 (github.com/jshafer817/vJoy).' 'vJoy is not installed. vJoy 2.1.9.1 will be installed (github.com/jshafer817/vJoy).')
+# vJoyConfig.exe existing is not enough: the kernel driver can be missing or disabled
+# (e.g. removed by a Windows update) while the program files remain.
+function Test-VJoyDriver {
+    if (-not (Test-Path $VJoyConfig)) { return $false }
+    $out = (& $VJoyConfig -t 1 2>&1 | Out-String)
+    return ($out -notmatch 'driver is not installed or disabled')
+}
+function Install-VJoy {
+    Info (T 'Se instalará vJoy 2.1.9.1 (github.com/jshafer817/vJoy).' 'vJoy 2.1.9.1 will be installed (github.com/jshafer817/vJoy).')
     Info (T 'Windows puede preguntar si confías en el software de "Shaul Eizikovich": responde Instalar.' 'Windows may ask whether to trust software from "Shaul Eizikovich": answer Install.')
     $setup = Download $VJoyUrl 'vJoySetup.exe'
     $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
-    if (-not (Test-Path $VJoyConfig)) {
-        Fail ((T "La instalación de vJoy no terminó (código $($p.ExitCode)). Instálalo manualmente desde $VJoyUrl y vuelve a ejecutar este instalador." `
-                 "The vJoy installation did not finish (code $($p.ExitCode)). Install it manually from $VJoyUrl and run this installer again."))
+    Start-Sleep -Seconds 2
+    return $p
+}
+$memIntegrity = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' -ErrorAction SilentlyContinue).Enabled -eq 1
+$driverHelp = (T 'Causas habituales: Windows quitó el driver, hace falta reiniciar, o "Integridad de memoria" (Seguridad de Windows > Seguridad del dispositivo > Aislamiento del núcleo) lo bloquea. Reinicia el PC y ejecuta este instalador otra vez.' `
+                 'Common causes: Windows removed the driver, a restart is pending, or "Memory integrity" (Windows Security > Device security > Core isolation) blocks it. Restart the PC and run this installer again.')
+if ($memIntegrity) { $driverHelp += ' ' + (T '(Integridad de memoria está ACTIVADA en este PC.)' '(Memory integrity is ON on this PC.)') }
+
+if (Test-VJoyDriver) {
+    Ok (T 'vJoy ya está instalado y su driver funciona.' 'vJoy is already installed and its driver works.')
+} else {
+    if (Test-Path $VJoyConfig) {
+        Warn (T 'vJoy está instalado pero su driver no está activo (falta o está deshabilitado). Se reinstalará.' 'vJoy is installed but its driver is not active (missing or disabled). It will be reinstalled.')
+        $unins = Join-Path $env:ProgramFiles 'vJoy\unins000.exe'
+        if (Test-Path $unins) {
+            Info (T 'Desinstalando la copia dañada de vJoy...' 'Uninstalling the damaged vJoy copy...')
+            Start-Process $unins -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait | Out-Null
+            Start-Sleep -Seconds 2
+        }
+    } else {
+        Info (T 'vJoy no está instalado.' 'vJoy is not installed.')
     }
-    Ok (T 'vJoy instalado.' 'vJoy installed.')
+    $p = Install-VJoy
+    if (-not (Test-Path $VJoyConfig)) {
+        Fail ((T "La instalación de vJoy no terminó (código $($p.ExitCode)). Instálalo manualmente desde $VJoyUrl y vuelve a ejecutar este instalador. " `
+                 "The vJoy installation did not finish (code $($p.ExitCode)). Install it manually from $VJoyUrl and run this installer again. ") + $driverHelp)
+    }
+    if (-not (Test-VJoyDriver)) {
+        Fail ((T 'vJoy se instaló pero su driver sigue sin activarse. ' 'vJoy installed but its driver still does not activate. ') + $driverHelp)
+    }
+    Ok (T 'vJoy instalado y driver activo.' 'vJoy installed and driver active.')
 }
 
 # ---------------------------------------------------------------- 2. Configure vJoy
@@ -130,7 +168,7 @@ if ($good) {
     }
     & $VJoyConfig 1 -f -a x y z -b 16 -e all | Out-Null
     $cfg = (& $VJoyConfig -t 1 | Out-String)
-    if ($cfg -notmatch 'FFB Effects:\s*(All Effects|.*Const)') { Fail ((T 'No se pudo configurar vJoy:' 'Could not configure vJoy:') + "`n$cfg") }
+    if ($cfg -notmatch 'FFB Effects:\s*(All Effects|.*Const)') { Fail ((T 'No se pudo configurar vJoy:' 'Could not configure vJoy:') + "`n$cfg`n" + $driverHelp) }
     Ok (T 'vJoy 1 configurado: ejes X (volante), Y (acelerador), Z (freno), 16 botones, force feedback.' 'vJoy 1 configured: axes X (steering), Y (throttle), Z (brake), 16 buttons, force feedback.')
 }
 
@@ -148,11 +186,13 @@ if ($wheel) {
     if ($svc -eq 'WinUSB') {
         Ok (T 'El volante ya usa el driver WinUSB.' 'The wheel already uses the WinUSB driver.')
     } else {
+        $wheelName = Get-WheelName $wheel
         Info (T "El volante usa ahora el driver '$svc' de Windows, que no lo expone a los juegos." "The wheel currently uses Windows' '$svc' driver, which does not expose it to games.")
         Info (T 'Se abrirá Zadig (github.com/pbatard/libwdi) para cambiarlo a WinUSB. En Zadig:' 'Zadig (github.com/pbatard/libwdi) will open to switch it to WinUSB. In Zadig:')
         Write-Host ''
         Write-Host (T '        1. Menú Options -> marca "List All Devices".' '        1. Options menu -> check "List All Devices".') -ForegroundColor White
-        Write-Host (T "        2. En la lista elige el dispositivo cuyo `"USB ID`" es $WheelVid $WheelPid." "        2. In the list pick the device whose `"USB ID`" is $WheelVid $WheelPid.") -ForegroundColor White
+        Write-Host (T "        2. En la lista elige: $wheelName" "        2. In the list pick: $wheelName") -ForegroundColor White
+        Write-Host (T "           (comprueba que debajo de la lista el USB ID sea $WheelVid $WheelPid; si hay varias entradas con ese nombre, elige la que tenga ese ID)." "           (check that the USB ID shown below the list is $WheelVid $WheelPid; if several entries share that name, pick the one with that ID).") -ForegroundColor Gray
         Write-Host (T '        3. A la derecha de la flecha verde elige "WinUSB".' '        3. To the right of the green arrow choose "WinUSB".') -ForegroundColor White
         Write-Host (T '        4. Pulsa "Replace Driver" (o "Install Driver") y espera a que termine.' '        4. Click "Replace Driver" (or "Install Driver") and wait for it to finish.') -ForegroundColor White
         Write-Host (T '        5. Cierra Zadig.' '        5. Close Zadig.') -ForegroundColor White

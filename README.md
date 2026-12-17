@@ -14,7 +14,7 @@ Windows recognizes this wheel as an Xbox accessory, but no PC game can see it: n
    - installs the .NET 8 Desktop Runtime if missing;
    - installs vJoy 2.1.9.1 if you don't have it; Windows may ask you to trust the driver from "Shaul Eizikovich";
    - configures vJoy device 1 with X/Y/Z axes, 16 buttons and force feedback;
-   - opens [Zadig](https://zadig.akeo.ie/) to switch the wheel's driver to **WinUSB**. Follow the on-screen steps and pick the device with USB ID `0738 4503`;
+   - opens [Zadig](https://zadig.akeo.ie/) to switch the wheel's driver to **WinUSB**. Follow the on-screen steps and pick your wheel in the list (it appears under the name the installer shows, e.g. *Mad Catz Xbox One Force Feedback Wheel*; the USB ID shown below the list should be `0738 4503`);
    - installs MadCatzBridge in `C:\Program Files\MadCatzBridge` and, if you want, starts it with Windows.
 
 You do this **once per PC**. If you plug the wheel into a different USB port it usually keeps working; if not, run the installer again.
@@ -55,9 +55,15 @@ Choose the **Mad Catz Racing Wheel** device. MadCatzBridge gives the vJoy device
 | View / Menu | buttons 7 / 8 |
 | Xbox button | button 9 |
 | D-pad ↑ ↓ ← → | buttons 10–13 |
-| LSB / RSB *(untested)* | buttons 14 / 15 |
 
-**LSB and RSB are untested:** they didn't work on the test wheel, most likely because of damaged wiring. They are mapped to where an Xbox gamepad reports its stick clicks; if they don't respond on your wheel, see the [FAQ](docs/FAQ.md#lsb--rsb-dont-work).
+**The paddles change with the pedals plugged in or not.** The wheel itself decides this:
+
+| Paddle | Without pedals | With pedals |
+|---|---|---|
+| LB (upper left) | brake | button 5 |
+| RB (upper right) | throttle | button 6 |
+| LSB (lower left) | button 5 | sends nothing |
+| RSB (lower right) | button 6 | sends nothing |
 
 The wheel's rotation is 900°. In **ACC**, set *Steer Lock* to 900. If the force pulls the wrong way (the wheel runs off to one side instead of returning to center), toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both.
 
@@ -99,7 +105,7 @@ Go to *Settings → Apps → MadCatzBridge*, or run `uninstall.cmd`. The uninsta
   - constant, ramp and periodic (sine, square, triangle and sawtooth);
   - spring and damper, computed on the wheel itself.
 - Inertia, friction and custom effects are ignored for now.
-- LSB and RSB buttons are untested (mapped to buttons 14 / 15 by guess).
+- With the pedals plugged in, the LSB and RSB paddles send nothing (the wheel's own behaviour).
 - While MadCatzBridge's WinUSB driver is installed, the wheel doesn't work with Windows' Xbox driver. Use the uninstaller to go back to the original driver.
 
 ## Building from source

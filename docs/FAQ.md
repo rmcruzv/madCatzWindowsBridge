@@ -45,12 +45,7 @@ Recalibrate the wheel. The steps are in the README and in the app (*How to calib
 
 ### LSB / RSB don't work.
 
-They are **untested**: on the wheel used to develop this they sent nothing (that wheel has a repaired wiring harness, so it is most likely a hardware fault). They are mapped to vJoy buttons 14 / 15, at byte 1 bits 6 / 7 of the input report, where an Xbox One gamepad reports its stick clicks.
-
-If they don't respond on your wheel:
-1. Open the settings window and press LSB / RSB. An unmapped bit shows in the *Buttons* line as `?byte.bit?` (for example `?0.1?`).
-2. Or close MadCatzBridge, run `MadCatzBridge.exe --raw --seconds 20` (or the `GipProbe` tool), press them and look at `%LOCALAPPDATA%\MadCatzBridge\bridge.log` for button bits or `message 0x..` lines.
-3. Put the byte and bit you found in `ButtonMap` (`src/MadCatzBridge/Bridge.cs`) and `Buttons` (`SettingsForm.cs`), or open an issue with the log so we can do it.
+This is expected with the pedals plugged in: the wheel sends nothing for those two paddles, so no PC program can read them. Without pedals they work, as buttons 5 / 6, and the LB / RB paddles become brake and throttle. The full table is in the [README](../README.md).
 
 ### The Xbox button works only sometimes / the wheel disconnects on its own.
 

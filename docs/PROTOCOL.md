@@ -69,7 +69,7 @@ If the wheel was already powered on, it sends nothing until an input changes. Th
 | Byte | Content |
 |---|---|
 | 0 | bit 2 Menu, bit 3 View, bit 4 A, bit 5 B, bit 6 X, bit 7 Y (bits 0–1: sync/unused) |
-| 1 | bits 0–3 d-pad up/down/left/right, bit 4 left paddle, bit 5 right paddle |
+| 1 | bits 0–3 d-pad up/down/left/right, bit 4 LB paddle, bit 5 RB paddle (LSB / RSB paddles when no pedals are plugged in) |
 | 2–3 | steering, u16 LE: 0 = full left, 32767 = center, 65535 = full right |
 | 4–5 | throttle, u16 LE, 0 = released |
 | 6–7 | brake, u16 LE, 0 = released |
@@ -78,7 +78,7 @@ If the wheel was already powered on, it sends nothing until an input changes. Th
 Notes:
 - **D-pad:** byte 1 reads `0x0A` (down + right) at power-up until the d-pad is used once. The bridge ignores the d-pad until it has read `0` there.
 - **Xbox button:** arrives as a separate message, command `0x07`; payload byte 0 is 1 while pressed.
-- **LSB / RSB:** untested. They sent nothing on the test unit, which has a repaired wiring harness. The bridge maps them by guess to byte 1 bits 6 / 7 (the Xbox One gamepad stick-click bits).
+- **Paddles (verified):** without pedals, LB / RB drive the brake / throttle fields (ramping to full scale) and LSB / RSB set byte 1 bits 4 / 5. With pedals, LB / RB set bits 4 / 5 and LSB / RSB change nothing in any message.
 - **LED:** system message `0x0A` (`0A 20 seq 03 00 01 14` = on, brightness 0x14) turns on the light above the Xbox button; the bridge sends it after power on.
 - **Rotation:** about 900°.
 

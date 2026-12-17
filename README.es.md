@@ -14,7 +14,7 @@ Windows reconoce este volante como un accesorio de Xbox, pero ningún juego de P
    - instala .NET 8 Desktop Runtime si falta;
    - instala vJoy 2.1.9.1 si no lo tienes; Windows puede pedirte que confíes en el driver de "Shaul Eizikovich";
    - configura el dispositivo vJoy 1 con ejes X/Y/Z, 16 botones y force feedback;
-   - abre [Zadig](https://zadig.akeo.ie/) para cambiar el driver del volante a **WinUSB**. Sigue las instrucciones que aparecen en pantalla y elige el dispositivo con USB ID `0738 4503`;
+   - abre [Zadig](https://zadig.akeo.ie/) para cambiar el driver del volante a **WinUSB**. Sigue las instrucciones que aparecen en pantalla y elige tu volante en la lista (aparece con el nombre que muestra el instalador, p. ej. *Mad Catz Xbox One Force Feedback Wheel*; el USB ID bajo la lista debe ser `0738 4503`);
    - instala MadCatzBridge en `C:\Program Files\MadCatzBridge` y, si quieres, lo inicia con Windows.
 
 Este paso se hace **una vez por PC**. Si conectas el volante en otro puerto USB, normalmente sigue funcionando; si no, vuelve a ejecutar el instalador.
@@ -55,9 +55,15 @@ Elige el dispositivo **Mad Catz Racing Wheel**. MadCatzBridge le pone ese nombre
 | View / Menu | botones 7 / 8 |
 | Botón Xbox | botón 9 |
 | Cruceta ↑ ↓ ← → | botones 10–13 |
-| LSB / RSB *(sin probar)* | botones 14 / 15 |
 
-**LSB y RSB están sin probar:** no funcionaron en el volante de pruebas, probablemente por un cableado dañado. Están mapeados donde un mando Xbox reporta el clic de los sticks; si en tu volante no responden, mira las [preguntas frecuentes](docs/FAQ.es.md#lsb--rsb-no-funcionan).
+**Las levas cambian según si los pedales están conectados.** Lo decide el propio volante:
+
+| Leva | Sin pedales | Con pedales |
+|---|---|---|
+| LB (arriba izquierda) | freno | botón 5 |
+| RB (arriba derecha) | acelerador | botón 6 |
+| LSB (abajo izquierda) | botón 5 | no envía nada |
+| RSB (abajo derecha) | botón 6 | no envía nada |
 
 El ángulo del volante es de 900°. En **ACC**, ajusta *Steer Lock* a 900. Si la fuerza tira hacia el lado contrario (el volante "se escapa" en vez de volver al centro), cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos.
 
@@ -99,7 +105,7 @@ Ve a *Configuración → Aplicaciones → MadCatzBridge*, o ejecuta `uninstall.c
   - constante, rampa y periódicos (seno, cuadrada, triangular y sierra);
   - resorte y amortiguación, que se calculan en el propio volante.
 - Inercia, fricción y efectos personalizados todavía se ignoran.
-- Los botones LSB y RSB están sin probar (mapeados a los botones 14 / 15 por suposición).
+- Con los pedales conectados, las levas LSB y RSB no envían nada (comportamiento del volante).
 - Mientras el driver WinUSB está instalado, el volante no funciona con el driver de Xbox de Windows. Para volver al driver original, usa el desinstalador.
 
 ## Compilar desde el código
