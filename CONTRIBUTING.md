@@ -44,7 +44,7 @@ build-release.ps1   builds the release and source ZIPs
 ## Ideas
 
 - Other GIP wheels (see [docs/PORTING.md](docs/PORTING.md)) and a per-wheel profile table.
-- Inertia, friction and custom effects in `FfbEngine`.
+- Custom effects and effect start delay in `FfbEngine`.
 - The unknown bytes 8–16 of the input report.
 - A way to read the LSB / RSB paddles while the pedals are plugged in (the wheel sends nothing for them).
 - A driverless route through Windows' `\\.\XboxGIP` interface, which would avoid Zadig.

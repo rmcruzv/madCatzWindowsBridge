@@ -65,7 +65,7 @@ Choose the **Mad Catz Racing Wheel** device. MadCatzBridge gives the vJoy device
 | LSB (lower left) | button 5 | sends nothing |
 | RSB (lower right) | button 6 | sends nothing |
 
-The wheel's rotation is 900°. In **ACC**, set *Steer Lock* to 900. If the force pulls the wrong way (the wheel runs off to one side instead of returning to center), toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both.
+The wheel has a physical 720° / 900° rotation switch. In **ACC**, set *Steer Lock* to match the switch (900 or 720). If the force pulls the wrong way (the wheel runs off to one side instead of returning to center), toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both.
 
 ### Pedals
 
@@ -104,7 +104,8 @@ Go to *Settings → Apps → MadCatzBridge*, or run `uninstall.cmd`. The uninsta
 - Supported effects:
   - constant, ramp and periodic (sine, square, triangle and sawtooth);
   - spring and damper, computed on the wheel itself.
-- Inertia, friction and custom effects are ignored for now.
+  - friction and inertia, envelopes, and spring center, dead band and saturation (computed on the PC).
+- Custom effects are ignored.
 - With the pedals plugged in, the LSB and RSB paddles send nothing (the wheel's own behaviour).
 - While MadCatzBridge's WinUSB driver is installed, the wheel doesn't work with Windows' Xbox driver. Use the uninstaller to go back to the original driver.
 

@@ -80,7 +80,7 @@ Notes:
 - **Xbox button:** arrives as a separate message, command `0x07`; payload byte 0 is 1 while pressed.
 - **Paddles (verified):** without pedals, LB / RB drive the brake / throttle fields (ramping to full scale) and LSB / RSB set byte 1 bits 4 / 5. With pedals, LB / RB set bits 4 / 5 and LSB / RSB change nothing in any message.
 - **LED:** system message `0x0A` (`0A 20 seq 03 00 01 14` = on, brightness 0x14) turns on the light above the Xbox button; the bridge sends it after power on.
-- **Rotation:** about 900°.
+- **Rotation:** 900° or 720°, set by a physical switch on the wheel.
 
 ## Pedal calibration (stored on the wheel)
 
@@ -117,6 +117,7 @@ A0 14 00 53           MOV [0] Af+       ; force += mem[0]            (open-loop 
 The result on the wheel is `force = mem[0] + position·mem[1] + velocity·mem[2]`. **Positive force = clockwise (right)**, verified with `mem[0] = ±0.3`.
 
 - **Open-loop force:** `FfbEngine` mixes the constant, ramp and periodic effects at ~500 Hz into `mem[0]`.
+- **Friction, inertia, and springs with dead band / saturation / unequal sides:** computed on the PC from the reported steering position and added to `mem[0]`.
 - **Spring and damper:** they become `mem[1] = -k` and `mem[2] = -b`, so the wheel computes them locally, with no USB latency.
 - **Updates:** memory is only re-sent when a value changes by more than 0.002.
 - **On exit:** memory is set to zero and eq 0 to Unset.

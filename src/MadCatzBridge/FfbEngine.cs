@@ -6,6 +6,8 @@ using System.Runtime.InteropServices;
 ///   mem[0] = "open" force (constant + periodic + ramps), computed here at ~500 Hz
 ///   mem[1] = -k  (spring, applied on the wheel as Ad * mem[1])
 ///   mem[2] = -b  (damper, applied on the wheel as Av * mem[2])
+/// Friction, inertia and springs with dead band, saturation or unequal sides are computed here
+/// from the wheel position and added to mem[0].
 /// Wheel convention: positive force = clockwise (right), same as +X in DirectInput.
 /// </summary>
 public sealed unsafe class FfbEngine : IDisposable
@@ -28,7 +30,8 @@ public sealed unsafe class FfbEngine : IDisposable
         public float Magnitude;           // constant: -1..1 ; periodic: 0..1
         public float Offset, PeriodMs = 100, PhaseDeg;
         public float RampStart, RampEnd;
-        public float CondPos, CondNeg, CondCenter;
+        public float CondPos, CondNeg, CondCenter, CondPosSat, CondNegSat, DeadBand;
+        public float AttackLevel, AttackMs, FadeLevel, FadeMs;
         public bool Running;
         public int LoopCount = 1;
         public long StartTicks;
@@ -38,6 +41,9 @@ public sealed unsafe class FfbEngine : IDisposable
     readonly object _lock = new();
     readonly Dictionary<(int ebi, int type), Effect> _effects = new();
     readonly Dictionary<int, int> _lastType = new();
+    int? _newType; // type of the effect being created, until its effect report arrives
+    // Effects just created and not started yet, oldest first: (index, type, time).
+    readonly Queue<(int ebi, int type, long at)> _awaitingStart = new();
     long _lastConstLog;
     readonly Thread _thread;
     volatile bool _stop;
@@ -45,6 +51,9 @@ public sealed unsafe class FfbEngine : IDisposable
     bool _actuatorsOn = true, _paused;
     float _lastF = float.NaN, _lastK = float.NaN, _lastB = float.NaN;
     float _testForce; long _testUntil;
+    // Wheel motion, for friction and inertia (FFB thread only).
+    readonly System.Diagnostics.Stopwatch _motionClock = System.Diagnostics.Stopwatch.StartNew();
+    float _pos, _vel, _acc;
 
     /// <summary>
     /// Pushes the wheel with a fixed force for a moment, without a game (testing).
@@ -112,17 +121,27 @@ public sealed unsafe class FfbEngine : IDisposable
             // kept per (index, type). Parameter packets go to the effect of their type;
             // START/STOP go to the last type configured for that index.
             int last = _lastType.TryGetValue(ebi, out var lt) ? lt : VJoy.ET_CONST;
+            int current = _newType ?? last; // for parameter packets
             Effect E(int t) { if (!_effects.TryGetValue((ebi, t), out var e)) _effects[(ebi, t)] = e = new Effect { Type = t }; return e; }
             switch (type)
             {
                 case VJoy.PT_NEWEFREP:
-                    if (VJoy.Ffb_h_EffNew(pkt, out int newType) == 0) { _lastType[ebi] = newType; E(newType); V($"New effect #{ebi} type {newType}"); }
+                    if (VJoy.Ffb_h_EffNew(pkt, out int newType) == 0)
+                    {
+                        // Announced with index 0, but its parameters follow with the real index
+                        // (before the effect report), so the type is remembered separately.
+                        _newType = newType;
+                        foreach (var o in _effects.Values) if (o.Type == newType) o.AttackMs = o.FadeMs = 0;
+                        V($"New effect type {newType}");
+                    }
                     break;
 
                 case VJoy.PT_EFFREP:
                     if (VJoy.Ffb_h_Eff_Report(pkt, buf) != 0) break;
                     {
                         int effType = *(int*)(buf + 4);
+                        if (_newType == effType) _awaitingStart.Enqueue((ebi, effType, Environment.TickCount64));
+                        _newType = null;
                         _lastType[ebi] = effType;
                         var e = E(effType);
                         e.DurationMs = *(ushort*)(buf + 8);
@@ -137,9 +156,22 @@ public sealed unsafe class FfbEngine : IDisposable
                         }
                         else e.DirFactor = (sbyte)dir < 0 ? -1f : 1f;
                         V($"Effect #{ebi}: type={e.Type} dur={e.DurationMs} gain={buf[14]} polar={polar} dir={dir} -> factorX={e.DirFactor:0.00}");
-                        if (e.Type is VJoy.ET_INRT or VJoy.ET_FRCTN or VJoy.ET_CSTM && _warned.Add(e.Type))
-                            Log?.Invoke(L.T($"Aviso: efecto tipo {e.Type} (inercia/fricción/custom) todavía no soportado; se ignora.",
-                                            $"Warning: effect type {e.Type} (inertia/friction/custom) not supported yet; ignored."));
+                        if (e.Type == VJoy.ET_CSTM && _warned.Add(e.Type))
+                            Log?.Invoke(L.T("Aviso: los efectos personalizados (custom) no están soportados; se ignoran.",
+                                            "Warning: custom effects are not supported; ignored."));
+                    }
+                    break;
+
+                case VJoy.PT_ENVREP:
+                    if (VJoy.Ffb_h_Eff_Envlp(pkt, buf) == 0)
+                    {
+                        // The envelope belongs to the constant, ramp or periodic effect being set up.
+                        var e = E(current is >= VJoy.ET_CONST and <= VJoy.ET_STDN ? current : VJoy.ET_CONST);
+                        e.AttackLevel = Math.Min(*(uint*)(buf + 4), 10000u) / 10000f;
+                        e.FadeLevel = Math.Min(*(uint*)(buf + 8), 10000u) / 10000f;
+                        e.AttackMs = *(uint*)(buf + 12);
+                        e.FadeMs = *(uint*)(buf + 16);
+                        V($"Envelope #{ebi} type {e.Type}: attack {e.AttackLevel:0.00}/{e.AttackMs} ms, fade {e.FadeLevel:0.00}/{e.FadeMs} ms");
                     }
                     break;
 
@@ -163,7 +195,7 @@ public sealed unsafe class FfbEngine : IDisposable
                 case VJoy.PT_PRIDREP:
                     if (VJoy.Ffb_h_Eff_Period(pkt, buf) == 0)
                     {
-                        var e = E(last is >= VJoy.ET_SQR and <= VJoy.ET_STDN ? last : VJoy.ET_SINE);
+                        var e = E(current is >= VJoy.ET_SQR and <= VJoy.ET_STDN ? current : VJoy.ET_SINE);
                         e.Magnitude = *(uint*)(buf + 4) / 10000f;
                         e.Offset = S(*(int*)(buf + 8)) / 10000f;
                         e.PhaseDeg = *(uint*)(buf + 12) / 100f;
@@ -174,10 +206,14 @@ public sealed unsafe class FfbEngine : IDisposable
                 case VJoy.PT_CONDREP:
                     if (VJoy.Ffb_h_Eff_Cond(pkt, buf) == 0 && *(int*)(buf + 4) == 0) // X axis only
                     {
-                        var e = E(last is >= VJoy.ET_SPRNG and <= VJoy.ET_FRCTN ? last : VJoy.ET_SPRNG);
+                        var e = E(current is >= VJoy.ET_SPRNG and <= VJoy.ET_FRCTN ? current : VJoy.ET_SPRNG);
                         e.CondCenter = S(*(int*)(buf + 8)) / 10000f;
                         e.CondPos = S(*(int*)(buf + 12)) / 10000f;
                         e.CondNeg = S(*(int*)(buf + 16)) / 10000f;
+                        e.CondPosSat = Math.Min(*(uint*)(buf + 20), 10000u) / 10000f;
+                        e.CondNegSat = Math.Min(*(uint*)(buf + 24), 10000u) / 10000f;
+                        e.DeadBand = Math.Clamp(S(*(int*)(buf + 28)), 0, 10000) / 10000f;
+                        V($"Condition #{ebi} type {e.Type}: center {e.CondCenter:0.00} coeff {e.CondPos:0.00}/{e.CondNeg:0.00} sat {e.CondPosSat:0.00}/{e.CondNegSat:0.00} dead {e.DeadBand:0.00}");
                     }
                     break;
 
@@ -186,14 +222,21 @@ public sealed unsafe class FfbEngine : IDisposable
                     {
                         int op = *(int*)(buf + 4);
                         int loops = buf[8];
-                        var e = E(last);
+                        // START carries no effect type. Effects created together and started right after
+                        // are matched in creation order; otherwise it is the last one configured.
+                        int target = last;
+                        while (_awaitingStart.Count > 0 && Environment.TickCount64 - _awaitingStart.Peek().at > 100)
+                            _awaitingStart.Dequeue();
+                        if (op != VJoy.EFF_STOP && _awaitingStart.Count > 0 && _awaitingStart.Peek().ebi == ebi)
+                            target = _awaitingStart.Dequeue().type;
+                        var e = E(target);
                         if (op == VJoy.EFF_SOLO) foreach (var o in _effects.Values) o.Running = false;
                         if (op is VJoy.EFF_START or VJoy.EFF_SOLO)
                         {
                             e.Running = true; e.LoopCount = loops == 0 ? 1 : loops; e.StartTicks = Environment.TickCount64;
                         }
                         else e.Running = false;
-                        V($"Effect #{ebi} type {last}: {(op == VJoy.EFF_STOP ? "STOP" : "START")} loops={loops}");
+                        V($"Effect #{ebi} type {target}: {(op == VJoy.EFF_STOP ? "STOP" : "START")} loops={loops}");
                     }
                     break;
 
@@ -210,7 +253,7 @@ public sealed unsafe class FfbEngine : IDisposable
                         case VJoy.CTRL_ENACT: _actuatorsOn = true; break;
                         case VJoy.CTRL_DISACT: _actuatorsOn = false; break;
                         case VJoy.CTRL_STOPALL: foreach (var o in _effects.Values) o.Running = false; break;
-                        case VJoy.CTRL_DEVRST: _effects.Clear(); _lastType.Clear(); _paused = false; _actuatorsOn = true; break;
+                        case VJoy.CTRL_DEVRST: _effects.Clear(); _lastType.Clear(); _newType = null; _awaitingStart.Clear(); _paused = false; _actuatorsOn = true; break;
                         case VJoy.CTRL_DEVPAUSE: _paused = true; break;
                         case VJoy.CTRL_DEVCONT: _paused = false; break;
                     }
@@ -236,6 +279,9 @@ public sealed unsafe class FfbEngine : IDisposable
         while (!_stop)
         {
             float force = 0, k = 0, b = 0;
+            float local = 0;   // position-dependent forces computed here (never inverted)
+            float kCenter = 0; // k * center of the springs that run on the wheel
+            UpdateMotion();
             lock (_lock)
             {
                 long now = Environment.TickCount64;
@@ -251,13 +297,16 @@ public sealed unsafe class FfbEngine : IDisposable
                             t %= e.DurationMs;
                         }
                         float g = e.Gain;
+                        float Env(float level) => FfbMath.Envelope(level, t, e.DurationMs == 0xFFFF ? 0 : e.DurationMs,
+                                                                   e.AttackLevel, e.AttackMs, e.FadeLevel, e.FadeMs);
                         switch (e.Type)
                         {
-                            case VJoy.ET_CONST: force += e.Magnitude * g * e.DirFactor; break;
+                            case VJoy.ET_CONST: force += MathF.CopySign(Env(MathF.Abs(e.Magnitude)), e.Magnitude) * g * e.DirFactor; break;
                             case VJoy.ET_RAMP:
                             {
                                 float frac = e.DurationMs is > 0 and < 0xFFFF ? t / e.DurationMs : 0f;
-                                force += (e.RampStart + (e.RampEnd - e.RampStart) * frac) * g * e.DirFactor;
+                                float v = e.RampStart + (e.RampEnd - e.RampStart) * frac;
+                                force += MathF.CopySign(Env(MathF.Abs(v)), v) * g * e.DirFactor;
                                 break;
                             }
                             case VJoy.ET_SINE or VJoy.ET_SQR or VJoy.ET_TRNGL or VJoy.ET_STUP or VJoy.ET_STDN:
@@ -271,18 +320,34 @@ public sealed unsafe class FfbEngine : IDisposable
                                     VJoy.ET_STUP => 2f * ph - 1f,
                                     _ => 1f - 2f * ph,
                                 };
-                                force += (e.Offset + e.Magnitude * w) * g * e.DirFactor;
+                                force += (e.Offset + Env(e.Magnitude) * w) * g * e.DirFactor;
                                 break;
                             }
-                            case VJoy.ET_SPRNG: k += (e.CondPos + e.CondNeg) * 0.5f * g; break;
+                            case VJoy.ET_SPRNG:
+                            {
+                                bool plain = e.CondPos == e.CondNeg && e.DeadBand == 0
+                                             && e.CondPosSat is 0 or >= 1 && e.CondNegSat is 0 or >= 1;
+                                if (plain) { k += e.CondPos * g; kCenter += e.CondPos * g * e.CondCenter; }
+                                else local += FfbMath.Condition(_pos, e.CondCenter, e.CondPos, e.CondNeg,
+                                                                e.CondPosSat, e.CondNegSat, e.DeadBand) * g;
+                                break;
+                            }
                             case VJoy.ET_DMPR: b += (e.CondPos + e.CondNeg) * 0.5f * g; break;
+                            case VJoy.ET_FRCTN:
+                                local += FfbMath.Condition(Math.Clamp(_vel / FfbMath.FrictionSpeed, -1f, 1f), 0,
+                                             e.CondPos, e.CondNeg, e.CondPosSat, e.CondNegSat, 0) * g * FfbMath.FrictionScale;
+                                break;
+                            case VJoy.ET_INRT:
+                                local += FfbMath.Condition(Math.Clamp(_acc / FfbMath.InertiaAccel, -1f, 1f), 0,
+                                             e.CondPos, e.CondNeg, e.CondPosSat, e.CondNegSat, 0) * g * FfbMath.InertiaScale;
+                                break;
                         }
                     }
                 }
             }
 
             float scale = _deviceGain * UserGain * (Invert ? -1f : 1f);
-            force = Math.Clamp(force * scale, -1f, 1f);
+            force = Math.Clamp(force * scale + (local + kCenter) * Math.Abs(scale), -1f, 1f);
             if (Environment.TickCount64 < _testUntil) force = Math.Clamp(_testForce * UserGain, -1f, 1f);
             float memK = -k * Math.Abs(scale) + 0f;              // "+ 0f" turns -0 into 0
             float memB = -b * DamperScale * Math.Abs(scale) + 0f;
@@ -300,6 +365,22 @@ public sealed unsafe class FfbEngine : IDisposable
             }
             Thread.Sleep(2);
         }
+    }
+
+    /// <summary>Smoothed wheel speed and acceleration from the input reports (about 100 Hz).</summary>
+    void UpdateMotion()
+    {
+        var gip = _gip;
+        float dt = (float)_motionClock.Elapsed.TotalSeconds;
+        if (dt < 0.01f) return;
+        _motionClock.Restart();
+        if (gip == null || gip.State.Raw.Length < 8) { _vel = _acc = 0; return; }
+        float pos = gip.State.Steering / 32767.5f - 1f;
+        if (dt > 0.2f) { _pos = pos; _vel = _acc = 0; return; }
+        float a = dt / (dt + 0.025f); // low-pass, ~25 ms
+        float vel = _vel + ((pos - _pos) / dt - _vel) * a;
+        _acc += ((vel - _vel) / dt - _acc) * a;
+        _vel = vel; _pos = pos;
     }
 
     static bool Changed(float a, float b) => float.IsNaN(b) || MathF.Abs(a - b) > 0.002f || (a == 0 && b != 0);

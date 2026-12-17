@@ -40,6 +40,10 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        // Safety guard process: nothing else to set up.
+        if (args.Length == 2 && args[0] == Guard.Option && int.TryParse(args[1], out int appPid))
+            return Guard.Run(appPid);
+
         string Opt(string name, string def) { int i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : def; }
 
         if (args.Contains("--autostart"))
@@ -93,6 +97,8 @@ static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!);
         try { _logFile = new StreamWriter(new FileStream(LogPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true }; } catch { }
         Log($"MadCatzBridge {typeof(Program).Assembly.GetName().Version?.ToString(3)} " + L.T("iniciado.", "started."));
+
+        Guard.Start();
 
         var bridge = new Bridge(settings)
         {

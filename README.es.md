@@ -65,7 +65,7 @@ Elige el dispositivo **Mad Catz Racing Wheel**. MadCatzBridge le pone ese nombre
 | LSB (abajo izquierda) | botón 5 | no envía nada |
 | RSB (abajo derecha) | botón 6 | no envía nada |
 
-El ángulo del volante es de 900°. En **ACC**, ajusta *Steer Lock* a 900. Si la fuerza tira hacia el lado contrario (el volante "se escapa" en vez de volver al centro), cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos.
+El volante tiene un interruptor físico de 720° / 900°. En **ACC**, ajusta *Steer Lock* igual que el interruptor (900 o 720). Si la fuerza tira hacia el lado contrario (el volante "se escapa" en vez de volver al centro), cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos.
 
 ### Pedales
 
@@ -104,7 +104,8 @@ Ve a *Configuración → Aplicaciones → MadCatzBridge*, o ejecuta `uninstall.c
 - Efectos soportados:
   - constante, rampa y periódicos (seno, cuadrada, triangular y sierra);
   - resorte y amortiguación, que se calculan en el propio volante.
-- Inercia, fricción y efectos personalizados todavía se ignoran.
+  - fricción e inercia, envolventes, y centro, zona muerta y saturación del resorte (calculados en el PC).
+- Los efectos personalizados (custom) se ignoran.
 - Con los pedales conectados, las levas LSB y RSB no envían nada (comportamiento del volante).
 - Mientras el driver WinUSB está instalado, el volante no funciona con el driver de Xbox de Windows. Para volver al driver original, usa el desinstalador.
 

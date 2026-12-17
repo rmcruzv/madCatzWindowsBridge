@@ -24,6 +24,10 @@ $WheelVid = '0738'
 $WheelPid = '4503'
 Write-Host (T 'Desinstalando MadCatzBridge...' 'Uninstalling MadCatzBridge...') -ForegroundColor Cyan
 
+# The safety guard (--guard) is left alive so it can zero the wheel's force; it exits by itself.
+Get-CimInstance Win32_Process -Filter "Name='MadCatzBridge.exe'" | Where-Object { $_.CommandLine -notmatch '--guard' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+Get-Process MadCatzBridge -ErrorAction SilentlyContinue | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue
 Get-Process MadCatzBridge -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
 

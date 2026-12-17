@@ -81,9 +81,13 @@ if (-not (Test-Path (Join-Path $Src 'MadCatzBridge.exe'))) {
 }
 
 # Close a running previous version (it holds vJoy and the wheel)
-Get-Process MadCatzBridge -ErrorAction SilentlyContinue | ForEach-Object {
-    Info ((T 'Cerrando MadCatzBridge en ejecución' 'Closing running MadCatzBridge') + " (PID $($_.Id))"); $_ | Stop-Process -Force
+# Its safety guard (--guard) is left alive: it zeroes the wheel's force and then exits by itself.
+Get-CimInstance Win32_Process -Filter "Name='MadCatzBridge.exe'" | Where-Object { $_.CommandLine -notmatch '--guard' } | ForEach-Object {
+    Info ((T 'Cerrando MadCatzBridge en ejecución' 'Closing running MadCatzBridge') + " (PID $($_.ProcessId))")
+    Stop-Process -Id $_.ProcessId -Force
 }
+Get-Process MadCatzBridge -ErrorAction SilentlyContinue | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue
+Get-Process MadCatzBridge -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # ---------------------------------------------------------------- 0. .NET 8 Desktop Runtime
 $fx = Join-Path $env:ProgramFiles 'dotnet\shared\Microsoft.WindowsDesktop.App'

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Fix: the settings of a new spring, damper or periodic effect could be applied to the previously created one, and two effects started together could leave one of them off.
+- Force feedback: friction, inertia, envelopes (attack / fade), and spring center, dead band, saturation and unequal sides.
+- Safety: a small guard process zeroes the wheel's force if the app is killed or crashes.
+- Docs: the wheel's 720 / 900 degree switch.
+
 ## 1.0.2
 
 - Installer: checks that the vJoy driver actually works and reinstalls vJoy if it does not.
