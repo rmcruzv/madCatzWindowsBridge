@@ -48,7 +48,9 @@ Remove-Item (Split-Path $srcStage) -Recurse -Force
 
 # Extracted copy to test the installer on this PC
 $test = Join-Path $root 'dist\instalador'
-Remove-Item $test -Recurse -Force -ErrorAction SilentlyContinue
+# Never half-delete it while the app is running from there.
+$busy = Get-Process MadCatzBridge -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$test\*" }
+if (-not $busy) { Remove-Item $test -Recurse -Force -ErrorAction SilentlyContinue }
 if (-not (Test-Path $test)) { Expand-Archive $zip $test } else { Write-Host "Warning: $test is in use; not updated." -ForegroundColor Yellow }
 Write-Host "Done: $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 Write-Host "      $srcZip ($([math]::Round((Get-Item $srcZip).Length / 1KB)) KB)"

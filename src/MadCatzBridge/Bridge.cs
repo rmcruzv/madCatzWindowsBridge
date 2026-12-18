@@ -18,6 +18,9 @@ public sealed class Bridge
 
     FfbEngine? _engine;
 
+    /// <summary>false once it is known that vJoy has no Rz axis (needed for menu-safe pedals).</summary>
+    public volatile bool HasRz = true;
+
     public Bridge(Settings settings) => Settings = settings;
 
     void SetStatus(State s, string text)
@@ -125,6 +128,16 @@ public sealed class Bridge
         }
 
         VJoy.ResetVJD(id);
+        bool hasRz = VJoy.GetVJDAxisExist(id, VJoy.HID_RZ);
+        HasRz = hasRz;
+        // Throttle goes to Y, or to Rz with Y at center (menu-safe pedals). The unused one rests at center.
+        void SetThrottle(int value, ref int lastY, ref int lastRz)
+        {
+            bool alt = hasRz && Settings.MenuSafePedals;
+            int y = alt ? 16384 : value, rz = alt ? value : 16384;
+            if (hasY && y != lastY) { VJoy.SetAxis(y, id, VJoy.HID_Y); lastY = y; }
+            if (hasRz && rz != lastRz) { VJoy.SetAxis(rz, id, VJoy.HID_RZ); lastRz = rz; }
+        }
         var btnState = new bool[129];
         void SetButton(byte vj, bool on)
         {
@@ -135,7 +148,8 @@ public sealed class Bridge
         void Neutral()
         {
             VJoy.SetAxis(16384, id, VJoy.HID_X);
-            if (hasY) VJoy.SetAxis(1, id, VJoy.HID_Y);
+            int noY = -1, noRz = -1;
+            SetThrottle(1, ref noY, ref noRz);
             if (hasZ) VJoy.SetAxis(1, id, VJoy.HID_Z);
             for (byte b = 1; b <= 13; b++) SetButton(b, false);
         }
@@ -168,7 +182,7 @@ public sealed class Bridge
                 {
                     gip.LogTraffic = Trace;
                     if (Verbose || Trace) gip.Log = Log;
-                    int lastX = -1, lastY = -1, lastZ = -1;
+                    int lastX = -1, lastY = -1, lastZ = -1, lastRz = -1;
                     bool dpadTrusted = false; // the wheel reports the d-pad as 0x0A at power-up until it is used
 
                     byte[] lastOther = Array.Empty<byte>();
@@ -184,7 +198,7 @@ public sealed class Bridge
                         int y = (int)(Settings.MapPedal(s.Throttle, Settings.ThrottleCurve) * 32767) + 1;
                         int z = (int)(Settings.MapPedal(s.Brake, Settings.BrakeCurve) * 32767) + 1;
                         if (x != lastX) { VJoy.SetAxis(x, id, VJoy.HID_X); lastX = x; }
-                        if (hasY && y != lastY) { VJoy.SetAxis(y, id, VJoy.HID_Y); lastY = y; }
+                        SetThrottle(y, ref lastY, ref lastRz);
                         if (hasZ && z != lastZ) { VJoy.SetAxis(z, id, VJoy.HID_Z); lastZ = z; }
                         if ((s.Raw[1] & 0x0F) == 0) dpadTrusted = true;
                         foreach (var (vj, b, bit) in ButtonMap)

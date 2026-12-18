@@ -2,7 +2,7 @@
 # Prepares Windows for the Mad Catz Xbox One Force Feedback Racing Wheel (USB 0738:4503):
 #   0. .NET 8 Desktop Runtime (if missing)
 #   1. vJoy 2.1.9.1 (virtual joystick with force feedback)
-#   2. vJoy device 1 configured (axes X/Y/Z, 16 buttons, FFB)
+#   2. vJoy device 1 configured (axes X/Y/Z/Rz, 16 buttons, FFB)
 #   3. WinUSB driver for the wheel (with Zadig)
 #   4. MadCatzBridge in Program Files, Start menu shortcuts and start with Windows
 # Texts are shown in Spanish when Windows' UI language is Spanish, English otherwise.
@@ -158,22 +158,24 @@ $axes = if ($cfg -match 'Axes:\s*(.*)') { $Matches[1].Trim() -split '\s+' } else
 $buttons = if ($cfg -match 'Buttons:\s*(\d+)') { [int]$Matches[1] } else { 0 }
 $ffbLine = if ($cfg -match 'FFB Effects:\s*(.*)') { $Matches[1].Trim() } else { '' }
 $exists = $cfg -match 'Device:\s*1' -and $buttons -gt 0
-$good = ('X' -in $axes) -and ('Y' -in $axes) -and ('Z' -in $axes) -and $buttons -ge 13 -and ($ffbLine -match 'All Effects|Const')
+$good = ('X' -in $axes) -and ('Y' -in $axes) -and ('Z' -in $axes) -and ('Rz' -in $axes) -and $buttons -ge 13 -and ($ffbLine -match 'All Effects|Const')
 $current = (T 'ejes' 'axes') + ": $($axes -join ' '), " + (T 'botones' 'buttons') + ": $buttons, FFB: $ffbLine"
 
 if ($good) {
     Ok ((T 'vJoy 1 ya está listo' 'vJoy 1 is already set up') + " ($current).")
 } else {
-    if ($exists) {
+    # Our earlier setup lacked only the Rz axis: update it without asking.
+    $upgrade = ('X' -in $axes) -and ('Y' -in $axes) -and ('Z' -in $axes) -and $buttons -eq 16 -and ($ffbLine -match 'All Effects')
+    if ($exists -and -not $upgrade) {
         Warn ((T 'vJoy 1 ya existe con otra configuración' 'vJoy 1 already exists with a different configuration') + " ($current).")
-        if (-not (Ask (T '¿Reemplazarla por la que necesita el volante (X/Y/Z, 16 botones, FFB)?' 'Replace it with the one the wheel needs (X/Y/Z, 16 buttons, FFB)?'))) {
-            Fail (T 'Configura vJoy 1 a mano con vJoyConf: ejes X, Y, Z; 16 botones; Enable Effects.' 'Configure vJoy 1 manually with vJoyConf: axes X, Y, Z; 16 buttons; Enable Effects.')
+        if (-not (Ask (T '¿Reemplazarla por la que necesita el volante (X/Y/Z/Rz, 16 botones, FFB)?' 'Replace it with the one the wheel needs (X/Y/Z/Rz, 16 buttons, FFB)?'))) {
+            Fail (T 'Configura vJoy 1 a mano con vJoyConf: ejes X, Y, Z, Rz; 16 botones; Enable Effects.' 'Configure vJoy 1 manually with vJoyConf: axes X, Y, Z, Rz; 16 buttons; Enable Effects.')
         }
     }
-    & $VJoyConfig 1 -f -a x y z -b 16 -e all | Out-Null
+    & $VJoyConfig 1 -f -a x y z rz -b 16 -e all | Out-Null
     $cfg = (& $VJoyConfig -t 1 | Out-String)
     if ($cfg -notmatch 'FFB Effects:\s*(All Effects|.*Const)') { Fail ((T 'No se pudo configurar vJoy:' 'Could not configure vJoy:') + "`n$cfg`n" + $driverHelp) }
-    Ok (T 'vJoy 1 configurado: ejes X (volante), Y (acelerador), Z (freno), 16 botones, force feedback.' 'vJoy 1 configured: axes X (steering), Y (throttle), Z (brake), 16 buttons, force feedback.')
+    Ok (T 'vJoy 1 configurado: ejes X (volante), Y (acelerador), Z (freno), Rz, 16 botones, force feedback.' 'vJoy 1 configured: axes X (steering), Y (throttle), Z (brake), Rz, 16 buttons, force feedback.')
 }
 
 # ---------------------------------------------------------------- 3. WinUSB driver

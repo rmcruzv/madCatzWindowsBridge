@@ -23,7 +23,7 @@ Sí. El cambio de driver solo afecta a este PC; el volante no se modifica. La ca
 
 ### ¿Con qué juegos funciona?
 
-Con cualquier juego que admita volantes DirectInput con force feedback. Probados: **Assetto Corsa Competizione** y **Le Mans Ultimate**. Otros (Assetto Corsa, rFactor 2, AMS2, iRacing, BeamNG, Euro Truck Simulator 2, F1/DiRT…) deberían funcionar igual; se agradecen los reportes.
+Con cualquier juego que admita volantes DirectInput con force feedback. Probados: **Assetto Corsa**, **Assetto Corsa Competizione**, **Assetto Corsa EVO** (desde la 1.0.4), **Automobilista 2** y **Le Mans Ultimate**. Otros (rFactor 2, iRacing, BeamNG, KartKraft, Euro Truck Simulator 2, F1/DiRT…) deberían funcionar igual; se agradecen los reportes.
 
 ### El juego no muestra "Mad Catz Racing Wheel".
 
@@ -32,6 +32,25 @@ Busca **vJoy Device**. Algunos juegos leen el nombre del driver y no del registr
 ### El force feedback lleva el volante hacia un lado en vez de centrarlo.
 
 La dirección de la fuerza está invertida. Cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos. Con los botones *Empujar a la izquierda / derecha* de la ventana puedes comprobar que el volante gira hacia donde dice.
+
+### En Le Mans Ultimate la fuerza va al revés.
+
+Activa la opción de invertir el force feedback dentro del juego y después reinicia el FFB desde el juego.
+
+### Los menús del juego se mueven solos.
+
+El acelerador va en el eje Y, y suelto queda en un extremo, que algunos juegos (Automobilista 2) leen como una dirección pulsada. Activa *Pedales compatibles con menús* en la configuración de MadCatzBridge y reasigna el acelerador (eje Rz). Si la casilla está desactivada, ejecuta de nuevo el instalador para añadir el eje Rz a vJoy.
+
+### Automobilista 2: zona muerta al empezar a girar.
+
+Al principio del giro el coche casi no responde y después reacciona más rápido. MadCatzBridge envía la dirección a vJoy sin curva ni zona muerta, así que conviene revisar los ajustes del juego. Lo que mejor ha funcionado:
+- amortiguación de MadCatzBridge en 0;
+- *Steering Deadzone* y *Speed Sensitivity* en 0;
+- *Controller Damping* en 0 (suaviza la entrada y la retrasa);
+- *Steering Sensitivity* en 90;
+- repetir *Calibrate Wheel*; si el volante del juego gira menos que el tuyo, en el paso de 90° sostén un poco menos (75–80°).
+
+El volante del juego se detiene en el tope de dirección de cada coche, aunque el tuyo siga girando. Eso es normal.
 
 ### La fuerza es muy débil / muy fuerte / vibra demasiado.
 

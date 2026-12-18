@@ -32,6 +32,30 @@ ConditionSet Cond(int center, int coeff, int sat, int dead) => new()
     Conditions = new[] { new Condition { Offset = center, PositiveCoefficient = coeff, NegativeCoefficient = coeff,
                                          PositiveSaturation = sat, NegativeSaturation = sat, DeadBand = dead } },
 };
+// "FfbTest evo": the order Assetto Corsa EVO uses (both effects created first, started later,
+// each one right after its own parameter update).
+if (args.Contains("evo"))
+{
+    var push = Params(new ConstantForce { Magnitude = 0 }, 8000);
+    var damp = Params(Cond(0, 5000, 10000, 0), 8000);
+    using var constant = new Effect(joy, EffectGuid.ConstantForce, push);
+    using var damper = new Effect(joy, EffectGuid.Damper, damp);
+    Thread.Sleep(1000);
+    push.Parameters = new ConstantForce { Magnitude = 100 };
+    constant.SetParameters(push, EffectParameterFlags.TypeSpecificParameters);
+    constant.Start(1, EffectPlayFlags.NoDownload);
+    damp.Parameters = Cond(0, 1600, 10000, 0); // EVO changes it before starting
+    damper.SetParameters(damp, EffectParameterFlags.TypeSpecificParameters);
+    damper.Start(1, EffectPlayFlags.NoDownload);
+    for (int i = 0; i < 10; i++)
+    {
+        Thread.Sleep(300);
+        push.Parameters = new ConstantForce { Magnitude = 500 + i * 100 };
+        constant.SetParameters(push, EffectParameterFlags.TypeSpecificParameters);
+    }
+    joy.Unacquire();
+    return 0;
+}
 // "FfbTest hold": a steady push for 8 s (to check that the force stops if the app is killed).
 if (args.Contains("hold"))
 {

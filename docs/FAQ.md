@@ -23,7 +23,7 @@ Yes. The driver change only affects this PC; the wheel itself is not modified. P
 
 ### Which games work?
 
-Any game that supports DirectInput wheels with force feedback. Tested: **Assetto Corsa Competizione** and **Le Mans Ultimate**. Others (Assetto Corsa, rFactor 2, AMS2, iRacing, BeamNG, Euro Truck Simulator 2, F1/DiRT…) should work the same way; reports are welcome.
+Any game that supports DirectInput wheels with force feedback. Tested: **Assetto Corsa**, **Assetto Corsa Competizione**, **Assetto Corsa EVO** (from 1.0.4), **Automobilista 2** and **Le Mans Ultimate**. Others (rFactor 2, iRacing, BeamNG, KartKraft, Euro Truck Simulator 2, F1/DiRT…) should work the same; reports are welcome.
 
 ### The game doesn't list "Mad Catz Racing Wheel".
 
@@ -32,6 +32,25 @@ Look for **vJoy Device**. Some games read the name from the driver and not from 
 ### Force feedback pulls the wheel to one side instead of centering it.
 
 The force direction is inverted. Toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both. Use the *Push left / right* buttons in the settings window to check the wheel turns the way it says.
+
+### Force feedback is reversed in Le Mans Ultimate.
+
+Turn on the invert force feedback option inside the game, then restart FFB from the game.
+
+### The game's menus scroll on their own.
+
+The throttle is on the Y axis, and released it sits at one end, which some games (Automobilista 2) read as a held direction. Turn on *Menu-safe pedals* in MadCatzBridge's settings and rebind the throttle (Rz axis). If the checkbox is greyed out, run the installer again to add the Rz axis to vJoy.
+
+### Automobilista 2: dead zone when starting to turn.
+
+The car barely responds at the start of a turn and then reacts faster. MadCatzBridge sends the steering to vJoy with no curve or dead zone, so check the game's settings. What has worked best:
+- MadCatzBridge damper at 0;
+- *Steering Deadzone* and *Speed Sensitivity* at 0;
+- *Controller Damping* at 0 (it smooths the input and delays it);
+- *Steering Sensitivity* at 90;
+- run *Calibrate Wheel* again; if the on-screen wheel turns less than yours, hold a little less than 90° in that step (75–80°).
+
+The on-screen wheel stops at each car's steering lock even though yours keeps turning. That is normal.
 
 ### The force is too weak / too strong / too vibrating.
 

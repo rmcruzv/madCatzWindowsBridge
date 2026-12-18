@@ -32,7 +32,7 @@ public sealed unsafe class FfbEngine : IDisposable
         public float RampStart, RampEnd;
         public float CondPos, CondNeg, CondCenter, CondPosSat, CondNegSat, DeadBand;
         public float AttackLevel, AttackMs, FadeLevel, FadeMs;
-        public bool Running;
+        public bool Running, EverStarted;
         public int LoopCount = 1;
         public long StartTicks;
     }
@@ -42,6 +42,8 @@ public sealed unsafe class FfbEngine : IDisposable
     readonly Dictionary<(int ebi, int type), Effect> _effects = new();
     readonly Dictionary<int, int> _lastType = new();
     int? _newType; // type of the effect being created, until its effect report arrives
+    // Type that last received data, per index: the usual target of the next START.
+    readonly Dictionary<int, int> _startType = new();
     // Effects just created and not started yet, oldest first: (index, type, time).
     readonly Queue<(int ebi, int type, long at)> _awaitingStart = new();
     long _lastConstLog;
@@ -142,7 +144,7 @@ public sealed unsafe class FfbEngine : IDisposable
                         int effType = *(int*)(buf + 4);
                         if (_newType == effType) _awaitingStart.Enqueue((ebi, effType, Environment.TickCount64));
                         _newType = null;
-                        _lastType[ebi] = effType;
+                        _lastType[ebi] = _startType[ebi] = effType;
                         var e = E(effType);
                         e.DurationMs = *(ushort*)(buf + 8);
                         e.Gain = buf[14] / 255f;
@@ -180,6 +182,7 @@ public sealed unsafe class FfbEngine : IDisposable
                     {
                         var e = E(VJoy.ET_CONST);
                         e.Magnitude = S(*(int*)(buf + 4)) / 10000f;
+                        _startType[ebi] = e.Type;
                         if (Verbose && Environment.TickCount64 - _lastConstLog > 250)
                         {
                             _lastConstLog = Environment.TickCount64;
@@ -189,13 +192,14 @@ public sealed unsafe class FfbEngine : IDisposable
                     break;
 
                 case VJoy.PT_RAMPREP:
-                    if (VJoy.Ffb_h_Eff_Ramp(pkt, buf) == 0) { var e = E(VJoy.ET_RAMP); e.RampStart = S(*(int*)(buf + 4)) / 10000f; e.RampEnd = S(*(int*)(buf + 8)) / 10000f; }
+                    if (VJoy.Ffb_h_Eff_Ramp(pkt, buf) == 0) { var e = E(VJoy.ET_RAMP); _startType[ebi] = e.Type; e.RampStart = S(*(int*)(buf + 4)) / 10000f; e.RampEnd = S(*(int*)(buf + 8)) / 10000f; }
                     break;
 
                 case VJoy.PT_PRIDREP:
                     if (VJoy.Ffb_h_Eff_Period(pkt, buf) == 0)
                     {
                         var e = E(current is >= VJoy.ET_SQR and <= VJoy.ET_STDN ? current : VJoy.ET_SINE);
+                        _startType[ebi] = e.Type;
                         e.Magnitude = *(uint*)(buf + 4) / 10000f;
                         e.Offset = S(*(int*)(buf + 8)) / 10000f;
                         e.PhaseDeg = *(uint*)(buf + 12) / 100f;
@@ -207,6 +211,7 @@ public sealed unsafe class FfbEngine : IDisposable
                     if (VJoy.Ffb_h_Eff_Cond(pkt, buf) == 0 && *(int*)(buf + 4) == 0) // X axis only
                     {
                         var e = E(current is >= VJoy.ET_SPRNG and <= VJoy.ET_FRCTN ? current : VJoy.ET_SPRNG);
+                        _startType[ebi] = e.Type;
                         e.CondCenter = S(*(int*)(buf + 8)) / 10000f;
                         e.CondPos = S(*(int*)(buf + 12)) / 10000f;
                         e.CondNeg = S(*(int*)(buf + 16)) / 10000f;
@@ -222,9 +227,11 @@ public sealed unsafe class FfbEngine : IDisposable
                     {
                         int op = *(int*)(buf + 4);
                         int loops = buf[8];
-                        // START carries no effect type. Effects created together and started right after
-                        // are matched in creation order; otherwise it is the last one configured.
-                        int target = last;
+                        // START / STOP carry no effect type. Effects created together and started right
+                        // after are matched in creation order; otherwise START goes to the effect that
+                        // received data last (games update an effect and start it), and STOP to the last
+                        // one configured.
+                        int target = op != VJoy.EFF_STOP && _startType.TryGetValue(ebi, out var st) ? st : last;
                         while (_awaitingStart.Count > 0 && Environment.TickCount64 - _awaitingStart.Peek().at > 100)
                             _awaitingStart.Dequeue();
                         if (op != VJoy.EFF_STOP && _awaitingStart.Count > 0 && _awaitingStart.Peek().ebi == ebi)
@@ -233,7 +240,16 @@ public sealed unsafe class FfbEngine : IDisposable
                         if (op == VJoy.EFF_SOLO) foreach (var o in _effects.Values) o.Running = false;
                         if (op is VJoy.EFF_START or VJoy.EFF_SOLO)
                         {
-                            e.Running = true; e.LoopCount = loops == 0 ? 1 : loops; e.StartTicks = Environment.TickCount64;
+                            // A START that lands on an effect already running was probably meant for one still
+                            // waiting. Only constant and conditions: a periodic started by mistake would buzz.
+                            if (e.Running)
+                                foreach (var ((index, kind), o) in _effects)
+                                    if (index == ebi && !o.EverStarted && kind is VJoy.ET_CONST or (>= VJoy.ET_SPRNG and <= VJoy.ET_FRCTN))
+                                    {
+                                        o.Running = o.EverStarted = true; o.LoopCount = 1; o.StartTicks = Environment.TickCount64;
+                                        V($"Effect #{ebi} type {kind}: START (was waiting)");
+                                    }
+                            e.Running = e.EverStarted = true; e.LoopCount = loops == 0 ? 1 : loops; e.StartTicks = Environment.TickCount64;
                         }
                         else e.Running = false;
                         V($"Effect #{ebi} type {target}: {(op == VJoy.EFF_STOP ? "STOP" : "START")} loops={loops}");
@@ -253,7 +269,7 @@ public sealed unsafe class FfbEngine : IDisposable
                         case VJoy.CTRL_ENACT: _actuatorsOn = true; break;
                         case VJoy.CTRL_DISACT: _actuatorsOn = false; break;
                         case VJoy.CTRL_STOPALL: foreach (var o in _effects.Values) o.Running = false; break;
-                        case VJoy.CTRL_DEVRST: _effects.Clear(); _lastType.Clear(); _newType = null; _awaitingStart.Clear(); _paused = false; _actuatorsOn = true; break;
+                        case VJoy.CTRL_DEVRST: _effects.Clear(); _lastType.Clear(); _startType.Clear(); _newType = null; _awaitingStart.Clear(); _paused = false; _actuatorsOn = true; break;
                         case VJoy.CTRL_DEVPAUSE: _paused = true; break;
                         case VJoy.CTRL_DEVCONT: _paused = false; break;
                     }

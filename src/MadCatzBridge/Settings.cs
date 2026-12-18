@@ -8,6 +8,11 @@ public sealed class Settings
     public string Language { get; set; } = "auto";
     /// <summary>Show the vJoy device in games as "Mad Catz Racing Wheel" (see DeviceName).</summary>
     public bool RenameDevice { get; set; } = true;
+    /// <summary>
+    /// Throttle on the Rz axis and Y held at center. Some games (AMS2) use Y to move through their
+    /// menus, so a released pedal on Y scrolls them nonstop.
+    /// </summary>
+    public bool MenuSafePedals { get; set; }
     /// <summary>Force multiplier (1 = 100 %).</summary>
     public float Gain { get; set; } = 1f;
     /// <summary>

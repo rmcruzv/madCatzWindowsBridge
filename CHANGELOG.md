@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4
+
+- Tested with Assetto Corsa, Assetto Corsa Competizione, Assetto Corsa EVO, Automobilista 2 and Le Mans Ultimate.
+- New option *Menu-safe pedals*: throttle on the Rz axis, for games whose menus scroll with a released pedal (AMS2). The installer adds Rz to vJoy.
+- Docs: Le Mans Ultimate needs inverted force feedback in game.
+- Fix: no force feedback in Assetto Corsa EVO (the constant force was never started).
+
 ## 1.0.3
 
 - Fix: the settings of a new spring, damper or periodic effect could be applied to the previously created one, and two effects started together could leave one of them off.

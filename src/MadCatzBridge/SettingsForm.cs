@@ -20,6 +20,7 @@ sealed class SettingsForm : Form
     readonly TrackBar _deadzone = new() { Minimum = 0, Maximum = 10, TickFrequency = 1, SmallChange = 1, LargeChange = 2, Width = 260 };
     readonly Label _deadzoneVal = new() { AutoSize = true };
     readonly CheckBox _autostart = new() { Text = L.T("Iniciar con Windows", "Start with Windows"), AutoSize = true };
+    readonly CheckBox _menuSafe = new() { Text = L.T("Pedales compatibles con menús (AMS2)", "Menu-safe pedals (AMS2)"), AutoSize = true };
     readonly CheckBox _rename = new() { Text = L.T("Mostrar como \"Mad Catz Racing Wheel\" en los juegos", "Show as \"Mad Catz Racing Wheel\" in games"), AutoSize = true };
     readonly ComboBox _language =new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 160 };
     readonly Label _testHint = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
@@ -101,6 +102,10 @@ sealed class SettingsForm : Form
         var calib = new Button { Text = L.T("Cómo calibrar los pedales...", "How to calibrate the pedals..."), AutoSize = true };
         calib.Click += (_, _) => MessageBox.Show(this, CalibrationHelp, L.T("Calibrar pedales", "Calibrate pedals"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         ped.Controls.Add(calib, 1, ped.RowCount++); ped.SetColumnSpan(calib, 2);
+        ped.Controls.Add(_menuSafe, 0, ped.RowCount++); ped.SetColumnSpan(_menuSafe, 2);
+        var safeHint = Hint(L.T("Úsalo si los menús del juego se mueven solos: el acelerador pasa del eje Y al eje Rz. Reasigna el acelerador en el juego.",
+                                "Use it if the game's menus scroll on their own: the throttle moves from the Y axis to Rz. Rebind the throttle in game."));
+        ped.Controls.Add(safeHint, 0, ped.RowCount++); ped.SetColumnSpan(safeHint, 2);
         root.Controls.Add(Group(L.T("Pedales", "Pedals"), ped));
 
         // --- Force feedback ---
@@ -149,8 +154,8 @@ sealed class SettingsForm : Form
         {
             AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left, MaximumSize = new Size(330, 0),
             Text = $"v{typeof(Program).Assembly.GetName().Version?.ToString(3)} · " +
-                   L.T("En el juego: X = volante, Y = acelerador, Z = freno",
-                       "In game: X = steering, Y = throttle, Z = brake"),
+                   L.T("En el juego: X = volante, Y (o Rz) = acelerador, Z = freno",
+                       "In game: X = steering, Y (or Rz) = throttle, Z = brake"),
         }, 0, 0);
         var close = new Button { Text = L.T("Cerrar", "Close"), AutoSize = true, Anchor = AnchorStyles.Right };
         close.Click += (_, _) => Close();
@@ -167,6 +172,7 @@ sealed class SettingsForm : Form
         _brkCurve.SelectedIndexChanged += (_, _) => { if (_loading) return; _s.BrakeCurve = Curves[_brkCurve.SelectedIndex].exp; Changed(); };
         _deadzone.ValueChanged += (_, _) => { if (_loading) return; _s.PedalDeadzone = _deadzone.Value / 100f; Changed(); };
         _autostart.CheckedChanged += (_, _) => { if (!_loading) TrayApp.SetAutostart(_autostart.Checked); };
+        _menuSafe.CheckedChanged += (_, _) => { if (_loading) return; _s.MenuSafePedals = _menuSafe.Checked; Changed(); };
         _rename.CheckedChanged += (_, _) => { if (_loading) return; _s.RenameDevice = _rename.Checked; _s.Save(); DeviceName.Apply(_s.RenameDevice); };
         _language.SelectedIndexChanged +=(_, _) => { if (!_loading) LanguageChanged(); };
 
@@ -190,6 +196,8 @@ sealed class SettingsForm : Form
         _deadzone.Value = Math.Clamp((int)MathF.Round(_s.PedalDeadzone * 100), 0, 10);
         _autostart.Checked = TrayApp.IsAutostart();
         _rename.Checked = _s.RenameDevice;
+        _menuSafe.Checked = _s.MenuSafePedals;
+        _menuSafe.Enabled = _bridge.HasRz;
         _language.SelectedIndex = Math.Max(0, Array.FindIndex(Languages, l => l.code == _s.Language));
         _loading = false;
         UpdateLabels();

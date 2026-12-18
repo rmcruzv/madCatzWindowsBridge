@@ -13,7 +13,7 @@ Windows reconoce este volante como un accesorio de Xbox, pero ningún juego de P
 3. Doble clic en **`install.cmd`** y acepta los permisos de administrador. El instalador:
    - instala .NET 8 Desktop Runtime si falta;
    - instala vJoy 2.1.9.1 si no lo tienes; Windows puede pedirte que confíes en el driver de "Shaul Eizikovich";
-   - configura el dispositivo vJoy 1 con ejes X/Y/Z, 16 botones y force feedback;
+   - configura el dispositivo vJoy 1 con ejes X/Y/Z/Rz, 16 botones y force feedback;
    - abre [Zadig](https://zadig.akeo.ie/) para cambiar el driver del volante a **WinUSB**. Sigue las instrucciones que aparecen en pantalla y elige tu volante en la lista (aparece con el nombre que muestra el instalador, p. ej. *Mad Catz Xbox One Force Feedback Wheel*; el USB ID bajo la lista debe ser `0738 4503`);
    - instala MadCatzBridge en `C:\Program Files\MadCatzBridge` y, si quieres, lo inicia con Windows.
 
@@ -48,7 +48,7 @@ Elige el dispositivo **Mad Catz Racing Wheel**. MadCatzBridge le pone ese nombre
 | Control | vJoy |
 |---|---|
 | Volante | eje X |
-| Acelerador | eje Y |
+| Acelerador | eje Y (o Rz, ver abajo) |
 | Freno | eje Z |
 | A, B, X, Y | botones 1–4 |
 | Leva izquierda / derecha | botones 5 / 6 |
@@ -66,6 +66,29 @@ Elige el dispositivo **Mad Catz Racing Wheel**. MadCatzBridge le pone ese nombre
 | RSB (abajo derecha) | botón 6 | no envía nada |
 
 El volante tiene un interruptor físico de 720° / 900°. En **ACC**, ajusta *Steer Lock* igual que el interruptor (900 o 720). Si la fuerza tira hacia el lado contrario (el volante "se escapa" en vez de volver al centro), cambia *Invertir fuerza* en MadCatzBridge **o** la opción de invertir FFB del juego, pero no las dos.
+
+**Le Mans Ultimate:** activa la opción de invertir el force feedback en el juego y después reinicia el FFB desde el juego.
+
+**Menús que se mueven solos (Automobilista 2):** con el pedal suelto, el eje Y está en un extremo y algunos juegos lo leen como "arriba" en sus menús. Activa *Pedales compatibles con menús* en la ventana de configuración: el acelerador pasa al eje **Rz** (reasígnalo en el juego).
+
+**Automobilista 2** (probado):
+
+- Activa *Pedales compatibles con menús* en MadCatzBridge antes de asignar nada.
+- AMS2 no tiene perfil para este volante: en *Control Scheme* usa **Legacy / Legacy Wheels**, con pedales *Separate*.
+- Asigna la dirección al eje X, el acelerador a Rz y el freno a Z, y usa *Calibrate Wheel*.
+- En *Configuration*: *Steering Sensitivity* 90, y *Steering Deadzone*, *Speed Sensitivity* y *Controller Damping* en 0.
+- En MadCatzBridge, pon **Amortiguación** en 0.
+- Puede quedar una zona muerta al empezar a girar, tras la cual el giro responde más rápido. Ver las [preguntas frecuentes](docs/FAQ.es.md#automobilista-2-zona-muerta-al-empezar-a-girar).
+
+### Juegos probados
+
+| Juego | Notas |
+|---|---|
+| Assetto Corsa | funciona |
+| Assetto Corsa Competizione | funciona |
+| Assetto Corsa EVO | funciona desde la versión 1.0.4 |
+| Automobilista 2 | requiere los ajustes de arriba |
+| Le Mans Ultimate | invertir FFB en el juego y reiniciar el FFB |
 
 ### Pedales
 

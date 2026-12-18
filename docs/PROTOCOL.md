@@ -126,7 +126,7 @@ The result on the wheel is `force = mem[0] + position·mem[1] + velocity·mem[2]
 
 | Item | Details |
 |---|---|
-| Version and device | vJoy 2.1.9.1, device 1: axes X/Y/Z, 16 buttons, all FFB effects (`vJoyConfig 1 -f -a x y z -b 16 -e all`) |
+| Version and device | vJoy 2.1.9.1, device 1: axes X/Y/Z/Rz (Rz only for menu-safe pedals), 16 buttons, all FFB effects (`vJoyConfig 1 -f -a x y z rz -b 16 -e all`) |
 | Signed values | vJoy 2.1.9 delivers them (-10000..10000) as unsigned 16-bit: −3000 arrives as 62536. `FfbEngine.S()` restores the sign. |
 | Effect block index | vJoy gives every effect the same index (#1), so effects are stored per (index, type) |
 | Direction | DirectInput expresses the direction as where the force comes **from**. With ACC and LMU the force has to be inverted, so `Invert = true` is the default. |

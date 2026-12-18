@@ -13,7 +13,7 @@ Windows recognizes this wheel as an Xbox accessory, but no PC game can see it: n
 3. Double-click **`install.cmd`** and accept the administrator prompt. The installer:
    - installs the .NET 8 Desktop Runtime if missing;
    - installs vJoy 2.1.9.1 if you don't have it; Windows may ask you to trust the driver from "Shaul Eizikovich";
-   - configures vJoy device 1 with X/Y/Z axes, 16 buttons and force feedback;
+   - configures vJoy device 1 with X/Y/Z/Rz axes, 16 buttons and force feedback;
    - opens [Zadig](https://zadig.akeo.ie/) to switch the wheel's driver to **WinUSB**. Follow the on-screen steps and pick your wheel in the list (it appears under the name the installer shows, e.g. *Mad Catz Xbox One Force Feedback Wheel*; the USB ID shown below the list should be `0738 4503`);
    - installs MadCatzBridge in `C:\Program Files\MadCatzBridge` and, if you want, starts it with Windows.
 
@@ -48,7 +48,7 @@ Choose the **Mad Catz Racing Wheel** device. MadCatzBridge gives the vJoy device
 | Control | vJoy |
 |---|---|
 | Steering | X axis |
-| Throttle | Y axis |
+| Throttle | Y axis (or Rz, see below) |
 | Brake | Z axis |
 | A, B, X, Y | buttons 1–4 |
 | Left / right paddle | buttons 5 / 6 |
@@ -66,6 +66,29 @@ Choose the **Mad Catz Racing Wheel** device. MadCatzBridge gives the vJoy device
 | RSB (lower right) | button 6 | sends nothing |
 
 The wheel has a physical 720° / 900° rotation switch. In **ACC**, set *Steer Lock* to match the switch (900 or 720). If the force pulls the wrong way (the wheel runs off to one side instead of returning to center), toggle *Invert force* in MadCatzBridge **or** the game's invert-FFB option, but not both.
+
+**Le Mans Ultimate:** turn on the invert force feedback option in the game, then restart FFB from the game.
+
+**Menus that scroll on their own (Automobilista 2):** with the pedal released the Y axis sits at one end, and some games read it as "up" in their menus. Turn on *Menu-safe pedals* in the settings window: the throttle moves to the **Rz** axis (rebind it in game).
+
+**Automobilista 2** (tested):
+
+- Turn on *Menu-safe pedals* in MadCatzBridge before binding anything.
+- AMS2 has no profile for this wheel: in *Control Scheme* use **Legacy / Legacy Wheels**, with *Separate* pedals.
+- Bind steering to the X axis, throttle to Rz and brake to Z, then run *Calibrate Wheel*.
+- In *Configuration*: *Steering Sensitivity* 90, and *Steering Deadzone*, *Speed Sensitivity* and *Controller Damping* at 0.
+- In MadCatzBridge, set **Damper** to 0.
+- A dead spot may remain when you start turning, after which the steering responds faster. See the [FAQ](docs/FAQ.md#automobilista-2-dead-zone-when-starting-to-turn).
+
+### Tested games
+
+| Game | Notes |
+|---|---|
+| Assetto Corsa | works |
+| Assetto Corsa Competizione | works |
+| Assetto Corsa EVO | works from version 1.0.4 |
+| Automobilista 2 | needs the settings above |
+| Le Mans Ultimate | invert FFB in the game, then restart FFB |
 
 ### Pedals
 
